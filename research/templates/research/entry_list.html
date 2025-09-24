@@ -1,0 +1,105 @@
+{% extends 'research/base.html' %}
+
+{% block title %}My Research Entries - Ground Research Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-list me-2"></i>My Research Entries</h2>
+    <a href="{% url 'entry_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New Entry
+    </a>
+</div>
+
+{% if total_entries > 0 %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        You have <strong>{{ total_entries }}</strong> research entries.
+    </div>
+{% endif %}
+
+{% if entries %}
+    <div class="row">
+        {% for entry in entries %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    {% if entry.photo %}
+                        <img src="{{ entry.photo.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="Research Photo">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ entry.location }}</h5>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-tag me-1"></i>
+                                {{ entry.category.name|default:"No Category" }}
+                            </small>
+                        </p>
+                        <p class="card-text">{{ entry.notes|truncatewords:15 }}</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ entry.date_collected }}
+                            </small>
+                        </p>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <a href="{% url 'entry_detail' entry.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                            <a href="{% url 'entry_update' entry.pk %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">&laquo; First</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+        <h4>No Research Entries Yet</h4>
+        <p class="text-muted">Start documenting your field research by creating your first entry.</p>
+        <a href="{% url 'entry_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Create First Entry
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

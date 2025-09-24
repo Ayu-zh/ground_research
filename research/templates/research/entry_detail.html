@@ -1,0 +1,128 @@
+{% extends 'research/base.html' %}
+
+{% block title %}{{ entry.location }} - Ground Research Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-map-marker-alt me-2"></i>{{ entry.location }}
+                </h3>
+                <div>
+                    <a href="{% url 'entry_update' entry.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    <a href="{% url 'entry_list' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i>Back to List
+                    </a>
+                </div>
+            </div>
+            
+            {% if entry.photo %}
+            <img src="{{ entry.photo.url }}" class="card-img-top" alt="Research Photo" style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-tag me-2"></i>Category</h6>
+                        <p class="text-muted">{{ entry.category.name|default:"No Category" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-calendar me-2"></i>Date Collected</h6>
+                        <p class="text-muted">{{ entry.date_collected }}</p>
+                    </div>
+                </div>
+                
+                {% if entry.latitude and entry.longitude %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-globe me-2"></i>Latitude</h6>
+                        <p class="text-muted">{{ entry.latitude }}°</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-globe me-2"></i>Longitude</h6>
+                        <p class="text-muted">{{ entry.longitude }}°</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <h6><i class="fas fa-sticky-note me-2"></i>Research Notes</h6>
+                <div class="bg-light p-3 rounded">
+                    {{ entry.notes|linebreaks }}
+                </div>
+            </div>
+            
+            <div class="card-footer text-muted">
+                <small>
+                    <i class="fas fa-clock me-1"></i>
+                    Created on {{ entry.created_at|date:"F d, Y \a\t g:i A" }}
+                    {% if entry.updated_at != entry.created_at %}
+                        | Last updated {{ entry.updated_at|date:"F d, Y \a\t g:i A" }}
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Entry Information</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-5">Researcher:</dt>
+                    <dd class="col-sm-7">{{ entry.researcher.get_full_name|default:entry.researcher.username }}</dd>
+                    
+                    <dt class="col-sm-5">Entry ID:</dt>
+                    <dd class="col-sm-7">#{{ entry.id }}</dd>
+                    
+                    <dt class="col-sm-5">Has Photo:</dt>
+                    <dd class="col-sm-7">
+                        {% if entry.photo %}
+                            <i class="fas fa-check text-success"></i> Yes
+                        {% else %}
+                            <i class="fas fa-times text-muted"></i> No
+                        {% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-5">GPS Data:</dt>
+                    <dd class="col-sm-7">
+                        {% if entry.latitude and entry.longitude %}
+                            <i class="fas fa-check text-success"></i> Available
+                        {% else %}
+                            <i class="fas fa-times text-muted"></i> Not provided
+                        {% endif %}
+                    </dd>
+                </dl>
+                
+                {% if entry.latitude and entry.longitude %}
+                <div class="mt-3">
+                    <a href="https://www.google.com/maps?q={{ entry.latitude }},{{ entry.longitude }}" 
+                       target="_blank" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-external-link-alt me-1"></i>View on Google Maps
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if entry.category %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-tag me-2"></i>Category Details</h6>
+            </div>
+            <div class="card-body">
+                <h6>{{ entry.category.name }}</h6>
+                {% if entry.category.description %}
+                    <p class="text-muted small">{{ entry.category.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
